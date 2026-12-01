@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ChangeEvent } from 'react';
 import { BookOpen, CheckCircle2, Circle, Clock3, Code2, Github, GraduationCap, LayoutDashboard, Menu, Search, Sparkles, Target, X, ChevronRight, ExternalLink, NotebookPen, Rocket, Lightbulb } from 'lucide-react';
 
 const lessons = [
@@ -26,6 +26,7 @@ const lessons = [
   {id:'21',title:'Final Review & Defence',group:'CAPSTONE',time:'4–6 hrs',level:'Advanced',what:'Explain your design decisions and demonstrate your working project.',example:'A client asks why you chose a permission check before approving a purchase.',learn:['Architecture explanation','Trade-offs','Live demonstration'],task:'Explain your project in 90 seconds without reading notes.'}
 ];
 const groups = ['ALL','START HERE','FOUNDATIONS','BUILD & CONNECT','DATA & SCALE','SHIP IT','CAPSTONE'];
+const navItems = [{ name: 'Overview', Icon: LayoutDashboard }, { name: 'Learning Path', Icon: BookOpen }, { name: 'My Notes', Icon: NotebookPen }];
 const initial = () => { try { return JSON.parse(localStorage.getItem('skmcp-progress') || '{}'); } catch { return {}; } };
 export default function App() {
  const [done,setDone] = useState(initial);
@@ -41,14 +42,14 @@ export default function App() {
  const percent = Math.round(completed/lessons.length*100);
  const current = lessons.find(x=>x.id===active)||lessons[0];
  const visible = useMemo(()=>lessons.filter(x=>(filter==='ALL'||x.group===filter)&&((x.title+' '+x.what+' '+x.example+' '+x.id).toLowerCase().includes(query.toLowerCase()))),[filter,query]);
- const toggle = id => setDone(old=>{const next={...old,[id]:!old[id]};localStorage.setItem('skmcp-progress',JSON.stringify(next));return next;});
- const saveNote = v=>{setNote(v);localStorage.setItem('skmcp-note',v);};
+ const toggle = (id: string) => setDone((old: Record<string, boolean>)=>{const next={...old,[id]:!old[id]};localStorage.setItem('skmcp-progress',JSON.stringify(next));return next;});
+ const saveNote = (v: string)=>{setNote(v);localStorage.setItem('skmcp-note',v);};
  const exportData=()=>{const blob=new Blob([JSON.stringify({done,note,goal,hours,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sk-mcp-learning-backup.json';a.click();URL.revokeObjectURL(a.href);};
- const importData=e=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(String(reader.result));if(d.done&&typeof d.done==='object'){setDone(d.done);localStorage.setItem('skmcp-progress',JSON.stringify(d.done));}if(typeof d.note==='string')saveNote(d.note);if(Number.isFinite(d.goal)){setGoal(d.goal);localStorage.setItem('skmcp-goal',String(d.goal));}if(Number.isFinite(d.hours)){setHours(d.hours);localStorage.setItem('skmcp-hours',String(d.hours));}alert('Your learning backup was restored.');}catch{alert('This backup file is not valid.');}};reader.readAsText(file);e.target.value='';};
+ const importData=(e: ChangeEvent<HTMLInputElement>)=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(String(reader.result));if(d.done&&typeof d.done==='object'){setDone(d.done);localStorage.setItem('skmcp-progress',JSON.stringify(d.done));}if(typeof d.note==='string')saveNote(d.note);if(Number.isFinite(d.goal)){setGoal(d.goal);localStorage.setItem('skmcp-goal',String(d.goal));}if(Number.isFinite(d.hours)){setHours(d.hours);localStorage.setItem('skmcp-hours',String(d.hours));}alert('Your learning backup was restored.');}catch{alert('This backup file is not valid.');}};reader.readAsText(file);e.target.value='';};
  const addHour=()=>{const n=hours+0.5;setHours(n);localStorage.setItem('skmcp-hours',String(n));};
  return <div className="shell">
   <aside className={menu?'sidebar open':'sidebar'}><div className="brand"><div className="brand-mark">SK<span>.</span></div><div><b>LEARNING HQ</b><small>MCP BOOTCAMP</small></div><button className="icon-btn mobile-close" onClick={()=>setMenu(false)}><X size={18}/></button></div>
-   <div className="side-label">WORKSPACE</div>{[['Overview',LayoutDashboard],['Learning Path',BookOpen],['My Notes',NotebookPen]].map(([name,Icon])=><button key={name} className={'nav-item '+(tab===name?'selected':'')} onClick={()=>{setTab(name);setMenu(false);}}><Icon size={17}/>{name}</button>)}
+   <div className="side-label">WORKSPACE</div>{navItems.map(({name,Icon})=><button key={name} className={'nav-item '+(tab===name?'selected':'')} onClick={()=>{setTab(name);setMenu(false);}}><Icon size={17}/>{name}</button>)}
    <div className="side-label space-top">YOUR JOURNEY</div><div className="side-progress"><div className="side-progress-top"><span>Course progress</span><b>{percent}%</b></div><div className="progress-track"><i style={{width:percent+'%'}}/></div><small>{completed} of {lessons.length} lessons complete</small></div>
    <div className="sidebar-bottom"><div className="avatar">SK</div><div><b>Self-paced learner</b><small>Keep showing up.</small></div></div>
   </aside>
