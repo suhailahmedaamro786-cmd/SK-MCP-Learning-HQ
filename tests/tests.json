@@ -1,0 +1,89 @@
+[
+  {
+    "name": "Mark a lesson complete and retain progress",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "lesson completion",
+      "progress percentage",
+      "local persistence",
+      "next lesson navigation"
+    ],
+    "description": "Checks a learner can complete a lesson and see the updated progress after reload.",
+    "steps": [
+      "Open Learning Path",
+      "Select lesson 00",
+      "Click Mark as complete",
+      "Refresh the page"
+    ],
+    "expected": "Lesson 00 remains completed and the course progress reflects one completed lesson."
+  },
+  {
+    "name": "Search and filter the curriculum",
+    "viewport": "desktop",
+    "covers": [
+      "lesson search",
+      "curriculum category filters",
+      "lesson detail content",
+      "real-life examples"
+    ],
+    "description": "Verifies learners can find a lesson and read its explanation and practical task.",
+    "steps": [
+      "Open Learning Path",
+      "Search for 'authentication'",
+      "Choose the Build + Connect filter",
+      "Open Authentication & Safety"
+    ],
+    "expected": "Matching lessons are filtered and the selected lesson shows its real-life example, learning points and task."
+  },
+  {
+    "name": "Save personal notes and study goal",
+    "viewport": "desktop",
+    "covers": [
+      "notes autosave",
+      "daily study goal",
+      "study time logging"
+    ],
+    "description": "Checks notes and study settings are saved locally and remain after a reload.",
+    "steps": [
+      "Open My Notes",
+      "Type a short learning note",
+      "Return to Overview",
+      "Increase daily goal and log 30 minutes",
+      "Refresh the page"
+    ],
+    "expected": "The note, goal and logged study time remain visible after refresh."
+  },
+  {
+    "name": "Export and restore a learning backup",
+    "viewport": "mobile",
+    "covers": [
+      "JSON backup export",
+      "JSON backup import",
+      "responsive mobile navigation"
+    ],
+    "description": "Checks a learner can export progress and restore it from a backup on a mobile-sized screen.",
+    "steps": [
+      "Complete lesson 01",
+      "Use Export backup",
+      "Clear lesson 01 completion",
+      "Use Import backup and select the exported JSON"
+    ],
+    "expected": "The imported backup restores lesson 01 completion, notes and study settings."
+  },
+  {
+    "name": "Reject an invalid learning backup",
+    "viewport": "desktop",
+    "covers": [
+      "invalid backup validation",
+      "user-visible error handling"
+    ],
+    "description": "Verifies malformed backup files are rejected with a clear message and do not overwrite current progress.",
+    "steps": [
+      "Complete lesson 02",
+      "Create a text file containing invalid JSON",
+      "Use Import backup and select that file"
+    ],
+    "expected": "A clear invalid backup message appears and lesson 02 remains completed."
+  }
+]
